@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Login</title>
+  <style>
+    body { font-family: Arial; background: #f0f2f5; text-align: center; padding-top: 80px; }
+    .card { display: inline-block; padding: 30px; background: white; border-radius: 10px; box-shadow: 0 0 10px #ccc; }
+    input { margin: 10px; padding: 10px; width: 220px; }
+    button { background: #ffc107; color: black; border: none; padding: 10px 20px; border-radius: 5px; }
+    button:hover { background: #e0a800; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Student Login</h2>
+    <input id="username" type="text" placeholder="Username"><br>
+    <input id="password" type="password" placeholder="Password"><br>
+    <button onclick="login()">Login</button>
+    <p><a href="/">Back to Home</a></p>
+  </div>
+
+  <script>
+    async function login() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (res.ok && data.role === "STUDENT") {
+        alert('Welcome Student!');
+        localStorage.setItem('token', data.token);
+        window.location.href = '/student/dashboard';
+      } else {
+        alert('Invalid Student credentials');
+      }
+    }
+  </script>
+</body>
+</html>
