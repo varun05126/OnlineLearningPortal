@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Dashboard - Online Learning Portal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f5;
+      padding: 30px;
+      color: #2c3e50;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffc107;
+      color: #2c3e50;
+      padding: 15px 25px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+    }
+    .btn {
+      background: white;
+      color: #2c3e50;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn:hover { background: #f0f0f0; }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+      margin-bottom: 25px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background-color: #ffc107; color: #2c3e50; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h2>Student Dashboard</h2>
+    <button class="btn" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card">
+    <h3>Available Courses</h3>
+    <table id="courseTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Instructor</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Your Enrollments</h3>
+    <table id="enrolledTable">
+      <thead>
+        <tr>
+          <th>Course</th>
+          <th>Progress</th>
+          <th>Lessons</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert("Unauthorized. Please log in as Student.");
+      window.location.href = '/student/login';
+    }
+
+    async function loadCourses() {
+      const res = await fetch('/api/courses');
+      const data = await res.json();
+      const tbody = document.querySelector('#courseTable tbody');
+      tbody.innerHTML = '';
+      data.forEach(c => {
+        const row = `<tr>
+          <td>${c.id}</td>
+          <td>${c.title}</td>
+          <td>${c.category}</td>
+          <td>${c.instructor ? c.instructor.username : 'N/A'}</td>
+          <td><button class="btn" onclick="enroll(${c.id})">Enroll</button></td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    async function enroll(courseId) {
+      const res = await fetch(`/api/courses/${courseId}/enroll`, {
+        method: 'POST',
+        headers: { 'X-Auth-Token': token }
+      });
+      if (res.ok) {
+        alert('Enrolled successfully!');
+      } else {
+        const err = await res.json();
+        alert('Error: ' + err.error);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = '/student/login';
+    }
+
+    loadCourses();
+  </script>
+</body>
+</html>
